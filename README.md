@@ -9,10 +9,27 @@ doors, windows) and objects. Stages:
 4. segmentation: Mask2Former (ADE20K) on every keyframe, collapsed to structure vs. object
 5. fusion: per-pixel labels voted onto the dense points across views, then a plane prior
 
+## Running
+
+From a fresh clone, with only [uv](https://docs.astral.sh/uv/) installed:
+
+    make envs weights check                  # both environments, Mask2Former weights, GPU check
+    make run VIDEO=room.mp4 OUTPUT=out/      # all five stages, then meshes
+
+`make run` does the setup steps itself if they are missing, so the first line is optional. It
+writes per-phase pictures to `out/pictures/` and `.ply` meshes to `out/mesh/`. `OUTPUT` must not
+hold an earlier run: stages refuse to overwrite. Options: `SEG_MODEL=...` for another
+Mask2Former checkpoint, `MESH_DEPTH=11` (or 12) for finer but 4-16x larger meshes. The machine is
+kept awake for the duration.
+
+Without make, after setting up both environments as below:
+
+    uv run rr room.mp4 out/                  # stages 1-5; --through N stops after stage N
+    uv run python -m rr.mesh out/            # optional: meshes into out/mesh/
+
 Needs an NVIDIA GPU and Python 3.12-3.14 (pycolmap has no 3.15 wheels):
 
     uv python install 3.12 && uv python pin 3.12 && uv sync
-    uv run rr room.mp4 out/                  # all five stages; --through N stops earlier
     uv run pytest
 
 Any room shape or size works: nothing assumes a box, and plane tolerances are measured in
