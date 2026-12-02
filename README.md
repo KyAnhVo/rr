@@ -1,4 +1,4 @@
-# rr
+# rr: Room Reconstruction
 
 Room reconstruction from monocular video, separated into structure (walls, floor, ceiling,
 doors, windows) and objects. Stages:
